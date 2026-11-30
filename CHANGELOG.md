@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 (2026-11-30)
+
+- Gate Console: `/` opens the console in the plain build without `web_server` (it answered 404).
+- The firmware images are also published as the repository's package on ghcr.io; the guides link the latest release.
+
 ## 1.0 (2026-11-30)
 
 The first release. What has run on hardware is listed in the README's [Status](README.md#status); everything else has

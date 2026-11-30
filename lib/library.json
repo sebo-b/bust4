@@ -1,6 +1,6 @@
 {
   "name": "bust4",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "BusT4 frame codec, protocol messages and descriptors, bus engine, control-unit and receiver roles",
   "license": "Apache-2.0",
   "frameworks": "*",

@@ -158,7 +158,7 @@ class Net {
 
 // The bust4 release this console is built from, as lib/library.json names it (GET info: version; tests/test_api.py
 // checks they agree).
-inline constexpr const char *VERSION = "1.0.0";
+inline constexpr const char *VERSION = "1.0.1";
 
 // The station's connection as it is now, for the Device tab in every build.
 struct Link {
