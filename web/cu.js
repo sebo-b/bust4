@@ -393,6 +393,7 @@ function viewParameters(root) {
   };
   const load = async () => {
     await pollInfo();  // the host's control unit may have been found since the shell loaded
+    await state.scan;  // the console's first scan reads each node's product
     const r = await guard(() => get('nodes'));
     if (!r || !alive) return;
     const nodes = r.nodes.filter(n => n.kind !== 'unknown'), cu = state.info && state.info.control_unit;

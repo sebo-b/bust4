@@ -591,12 +591,11 @@ void Console::nodes_(const Request &, Reply reply, uint32_t now) {
 }
 
 // Who answers WHO (spec 4.5), at the user's request: a read, free without service mode. auto=1: the page's own scan
-// when it opens with no control unit known, once since start; after that only the user's button scans.
+// when it opens, once since start (it fills the product, hardware and firmware columns); after that only the button.
 void Console::scan_(const Request &r, Reply reply, uint32_t now) {
   if (hub_.control_unit_role())
     return reply(fail_(409, "role", "the bus speaks as the control unit here: nodes are only listened to", now));
-  Addr a;
-  if (r.arg("auto") == "1" && (scan_asked_ || cu_addr_(a)))
+  if (r.arg("auto") == "1" && scan_asked_)
     return reply(fail_(409, "scanned_before", "asked once since start: the scan button asks again", now));
   if (!hub_.may_transmit()) return reply(bus_fail_(BUS_CLOSED, now));
   scan_asked_ = true;

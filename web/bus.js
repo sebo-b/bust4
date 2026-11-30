@@ -53,7 +53,7 @@ function viewBus(root) {
     list.map(n => h('tr', {}, h('td', {class: 'mono'}, n.addr), h('td', {}, t('kind.' + n.kind)),
       [n.product, n.hw, n.fw].map(v => h('td', {class: 'mono'}, v || '–')), h('td', {}, n.heard))))) :
     h('p', {class: 'muted'}, t('nodes.none')));
-  const loadNodes = async () => { const r = await guard(() => get('nodes')); if (r) drawNodes(r.nodes); };
+  const loadNodes = async () => { await state.scan; const r = await guard(() => get('nodes')); if (r) drawNodes(r.nodes); };
   const scan = h('button', {class: 'small', onclick: async () => {
     scan.disabled = true;
     const r = await guard(() => post('nodes'));

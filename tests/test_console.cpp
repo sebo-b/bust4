@@ -387,7 +387,8 @@ void nodes_and_stop() {
     m.con->tap('<', who.data(), who.size(), m.t);
   }
   CHECK(has(m.call(false, "info"), "\"control_unit\":{\"found\":true,\"addr\":\"0005\",\"count\":2}"));
-  // The page's own scan: once since start, while no control unit is known
+  // The page's own scan: once since start, also with a control unit known (it reads each node's product)
+  CHECK(code(m.call(true, "nodes", "auto=1"), "scanned") && code(m.call(true, "nodes", "auto=1"), "scanned_before"));
   Rig a;
   CHECK(has(a.call(false, "info"), "\"scanned\":false"));
   CHECK(code(a.call(true, "nodes", "auto=1"), "scanned") && has(a.call(false, "info"), "\"scanned\":true"));

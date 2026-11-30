@@ -123,6 +123,9 @@ async function pollInfo() {
     $('service-text').textContent = t('service.label');
     $('service-label').title = t('service.hint');
     banner();
+    // Opening the console asks who is on the bus, so the Stop button knows the control unit and the device tables
+    // show each node's product: once since the device started (it refuses after that); later only the scan button.
+    if (first && i.role === 'tool' && !i.scanned) state.scan = post('nodes', {auto: 1}).then(pollInfo, () => {});
     if (i.pages.join() !== state.pages) {
       state.pages = i.pages.join();
       nav(i.pages);
@@ -130,9 +133,6 @@ async function pollInfo() {
       show(first ? location.hash.slice(1) || (i.setup ? 'settings' : '') : state.tab);
     }
     stopProgress(i.stop);
-    // Opening the console asks who is on the bus, so the Stop button knows the control unit: once since the device
-    // started, while none is known (the device refuses it after that); later only the bus tab's scan button asks.
-    if (first && i.role === 'tool' && !cu.found && !i.scanned) post('nodes', {auto: 1}).then(pollInfo, () => {});
     if (first && cu.count > 1) toast(t('stop.target.many', {addr: i.stop_to || cu.addr, n: cu.count}), 10000);
   } catch (e) {
     if (e.code !== 'busy') {
