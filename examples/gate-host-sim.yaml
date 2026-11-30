@@ -1,0 +1,184 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright The bust4 Authors
+# End-to-end test vehicle for the tool role: the bust4 component on the ESPHome host platform, the bus being the library
+# simulator (a control unit and a receiver). `-s sim sliding` or `-s sim barrier` picks another control unit.
+# tests/e2e/gate_host_sim.py drives it over the API.
+#   esphome compile examples/gate-host-sim.yaml
+substitutions:
+  name: gate-host-sim
+  sim: swing
+  api_port: "6053"
+
+esphome:
+  name: ${name}
+
+host:
+
+logger:
+  level: DEBUG
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+
+api:
+  port: ${api_port}
+  actions:
+    - action: control_unit
+      variables:
+        present: bool
+        after_status: bool
+      then:
+        - bust4.simulate_control_unit:
+            present: !lambda "return present;"
+            after_status: !lambda "return after_status;"
+    - action: read_parameters
+      then:
+        - bust4.read_parameters:
+    - action: key
+      variables:
+        value: int
+      then:
+        - bust4.simulate_key:
+            value: !lambda "return value;"
+    - action: relist  # the simulated unit's 04/61 descriptor gives another list
+      variables:
+        changed: bool
+      then:
+        - lambda: "id(t4).simulate_relist(changed);"
+    - action: param_write  # a SET past every entity check: the policy alone decides
+      variables:
+        reg: int
+        value: int
+      then:
+        - lambda: "id(t4).simulate_param_write(reg, value);"
+    - action: learn
+      then:
+        - bust4.learn:
+            command: 1
+            duration: 5s
+    - action: learn_stop
+      then:
+        - bust4.learn_stop:
+
+bust4:
+  id: t4
+  role: tool
+  simulator: ${sim}
+  on_key:
+    - text_sensor.template.publish:
+        id: last_key
+        state: !lambda 'return event + " " + std::to_string(value);'
+  on_message:
+    - text_sensor.template.publish:
+        id: message
+        state: !lambda "return message;"
+
+cover:
+  - platform: bust4
+    name: Gate
+
+event:
+  - platform: bust4
+    name: Remote
+
+sensor:
+  - platform: bust4
+    type: position
+    name: Descriptor position
+  - platform: bust4
+    type: position
+    index: 1
+    name: Leaf 2 descriptor position
+  - platform: template
+    name: Frames sent  # by this hub, on the simulated wire
+    lambda: "return id(t4).simulated_tx();"
+    update_interval: 100ms
+  - platform: template
+    name: Control unit writes  # SETs the simulated control unit got
+    lambda: "return id(t4).simulated_cu_writes();"
+    update_interval: 100ms
+  - platform: bust4
+    register: 0xB2
+    name: Maintenance counter
+  - platform: bust4
+    register: 0x61
+    name: Step-by-step value  # a list's wire value
+  - platform: template
+    name: Receiver config reads  # 0A/40 GETs and SETs the simulated receiver got: none without a configuration switch
+    lambda: "return id(t4).simulated_config_reads();"
+    update_interval: 100ms
+  - platform: template
+    name: Receiver config writes
+    lambda: "return id(t4).simulated_config_writes();"
+    update_interval: 100ms
+
+text_sensor:
+  - platform: bust4
+    type: state
+    name: State
+  - platform: bust4
+    type: last_manoeuvre
+    name: Last manoeuvre
+  - platform: template
+    id: message
+    name: Message
+  - platform: template
+    id: last_key
+    name: Last key
+
+binary_sensor:
+  - platform: bust4
+    type: moving
+    name: Moving
+
+# Register entities: what each shows comes from the descriptor read from the simulated unit (spec 4.5). The fixtures
+# differ: a register a unit lacks leaves its entity without a value.
+number:
+  - platform: bust4
+    register: 0x81
+    name: Pause time
+  - platform: bust4
+    register: 0x31
+    name: Brief inversion  # a range divided by its scale
+  - platform: bust4
+    register: 0x1B
+    index: 1
+    name: Partial open 1 leaf 2
+  - platform: bust4
+    register: 0x85
+    name: Reclose time  # the swing unit refuses its SETs
+  - platform: bust4
+    register: 0x51
+    name: Output 1 number  # a list: no number
+  - platform: bust4
+    register: 0x24
+    name: Deceleration no index  # indexed: no value without index:
+  - platform: bust4
+    register: 0x10
+    name: Ratio  # not in the swing unit's menu, listed read-only by the sliding one: no writes
+
+select:
+  - platform: bust4
+    register: 0x61
+    name: Step-by-step mode  # a list by value
+  - platform: bust4
+    register: 0x8E
+    name: Stand-by mode  # a list by index
+
+switch:
+  - platform: bust4
+    register: 0x80
+    name: Automatic close  # a range 0..1
+  - platform: bust4
+    register: 0x0D
+    name: Installation type  # a list of two
+
+button:
+  - platform: bust4
+    name: Partial open 1
+    command: partial_open_1
+  - platform: bust4
+    name: Partial open 2  # not in the simulated units' 04/08 list
+    command: "06"

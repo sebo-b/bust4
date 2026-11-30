@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright The bust4 Authors
+# Gate Console owning the device's network (manage_network: true) next to the stock web_server, needs ESPHome 2026.11
+# or later. Intended behaviour, UNTESTED on hardware: on the home network web_server's auth: is the one login for the
+# stock page and the console (the Device tab has no login field); on the access point the console needs no login
+# (its WPA2 password is the login), and a phone that joins it lands in the console. The Device tab owns the Wi-Fi
+# network, the access point's password and fallback, and the language, as in console-standalone.yaml.
+# Needs a secrets.yaml next to it with web_username and web_password.
+esphome:
+  name: gate-console-web
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+wifi:
+  ap:
+    password: gate_admin
+  # The unit keeps running without a network instead of rebooting every 15 minutes
+  reboot_timeout: 0s
+
+web_server:
+  auth:
+    username: !secret web_username
+    password: !secret web_password
+    type: digest
+
+# The bus: role tool, the console's control-unit and receiver pages (TX and RX lines as in gate-basic.yaml)
+bust4:
+  tx_pin: GPIO21
+  rx_pin: GPIO18
+  role: tool
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+
+gate_console:
+  manage_network: true

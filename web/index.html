@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0
+     Copyright The bust4 Authors -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gate Console</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong id="title"></strong>
+  <span id="chip" class="chip"></span>
+  <button id="stop" class="stop" hidden></button>
+  <select id="lang" hidden></select>
+  <label class="service" id="service-label"><input type="checkbox" id="service"> <span id="service-text"></span></label>
+</header>
+<div id="banner" hidden></div>
+<nav id="nav"></nav>
+<main id="main"></main>
+<div id="toast" hidden></div>
+<dialog id="dialog"><form method="dialog"><h3 id="d-title"></h3><p id="d-text"></p><input id="d-input" autocomplete="off" hidden><menu><button id="d-no" value="no"></button><button id="d-ok" value="yes" class="danger"></button></menu></form></dialog>
+<script src="ui.js"></script>
+<script src="i18n/en.js"></script>
+<script src="bus.js"></script>
+<script src="receiver.js"></script>
+<script src="cu.js"></script>
+<script src="settings.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

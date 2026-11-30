@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright The bust4 Authors
+# As console-plain.yaml without auth and raw send, on a bare receiver (role control_unit). No auth is allowed, with a
+# warning at compile time: anyone on the network can use the console. Compiles; UNTESTED on hardware.
+# Needs a secrets.yaml next to it with wifi_ssid and wifi_password.
+esphome:
+  name: console-plain-noauth
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+# The bus: role control_unit for a bare receiver (one wire, as in oxilr-receiver.yaml); the console's receiver pages
+bust4:
+  pin: GPIO21
+  role: control_unit
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+
+gate_console:
+  manage_network: false

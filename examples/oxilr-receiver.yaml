@@ -1,0 +1,114 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright The bust4 Authors
+# A BusT4 radio receiver with no control unit: the ESP plays the control unit (address 00 03), reports a state to the
+# receiver and turns its remotes' keys into events.
+# Wiring: read spec chapter 1 first. The bus is 5 V, idle high, and every output on it must be open-drain or
+# diode-isolated (spec 1.1); the receiver has separate RX and TX pins, its TX diode-ORed onto the line (spec 1.3).
+# One way with `pin:`: the receiver's TX through a diode onto its RX line and the GPIO, with the GPIO's internal
+# pull-up (open-drain), plus an external 10 kOhm to 3.3 V: measured on an OXILR (docs/guides/receiver.md). Whether the
+# levels suit your receiver and ESP is your responsibility (spec 1.5).
+# `tx_pin:`/`rx_pin:` serve an interface with separate lines.
+# Needs a secrets.yaml next to it with wifi_ssid, wifi_password, api_key (a 32-byte base64 key: the native API can
+# change the receiver's remotes and settings, so it is encrypted) and ota_password.
+esphome:
+  name: oxilr-receiver
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+
+bust4:
+  id: t4
+  pin: GPIO21
+  role: control_unit
+  automation_type: 0x03
+  on_key:
+    - if:
+        condition:
+          lambda: 'return event == "press" && value == 1;'  # key 1: Mode I mask 01 or Mode II command 1
+        then:
+          - logger.log: "key 1 pressed"
+  on_message:
+    - text_sensor.template.publish:
+        id: bus_message
+        state: !lambda "return message;"
+  on_refused:
+    - logger.log: "another control unit is on the bus: staying silent"
+
+select:
+  - platform: bust4
+    id: remotes
+    name: Remotes
+    type: remotes
+    function_names:
+      1: key 1
+      3: key 3
+    mode1: all keys
+
+event:
+  - platform: bust4
+    name: Remote  # press_mask_1, hold_cmd_3, ... (docs/guides/receiver.md)
+
+switch:
+  - platform: bust4
+    name: Stop on release
+    receiver_config: stop_exactly_on_key_release  # spec 6.6, on = enabled
+
+text_sensor:
+  - platform: template
+    id: bus_message
+    name: Receiver message
+
+binary_sensor:
+  - platform: template
+    id: closed
+    name: Closed
+    on_state:
+      - bust4.set_state:
+          state: !lambda "return x ? 0x05 : 0x04;"  # closed / open (spec 7.1)
+
+button:
+  - platform: template
+    name: Read remotes
+    on_press:
+      - bust4.read_remotes:
+  - platform: template
+    name: Add remote (key 1)
+    on_press:
+      - bust4.learn:
+          command: 1
+          duration: 60s
+  - platform: template
+    name: Stop adding
+    on_press:
+      - bust4.learn_stop:
+  - platform: template
+    name: Remove selected remote
+    on_press:
+      - bust4.remove_remote:
+          remote: remotes
+  - platform: template
+    name: Disable or enable selected remote
+    on_press:
+      - bust4.set_remote_enabled:  # no enabled: toggles
+          remote: remotes

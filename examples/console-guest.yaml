@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright The bust4 Authors
+# Gate Console as a guest of the stock web_server: the console under /console/, behind web_server's auth:, and a link
+# to it on the stock page (gate_console sets web_server: js_include: when the YAML has none). Network, AP and
+# buttons stay as this YAML says. Compiles; UNTESTED on hardware.
+# Needs a secrets.yaml next to it with wifi_ssid, wifi_password, web_username and web_password.
+esphome:
+  name: console-guest
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+web_server:
+  auth:
+    username: !secret web_username
+    password: !secret web_password
+    type: digest
+
+# The bus: role tool, the console's control-unit and receiver pages (TX and RX lines as in gate-basic.yaml)
+bust4:
+  tx_pin: GPIO21
+  rx_pin: GPIO18
+  role: tool
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+
+gate_console:

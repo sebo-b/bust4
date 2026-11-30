@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright The bust4 Authors
+# Gate Console without the stock web_server: the console under /console/ with its own auth: (the same schema as
+# web_server's). Network, AP and buttons stay as this YAML says. Compiles; the plain build
+# ran on hardware (README, Status).
+# Needs a secrets.yaml next to it with wifi_ssid, wifi_password, console_username and console_password.
+esphome:
+  name: console-plain
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+# The bus: role tool, the console's control-unit and receiver pages (TX and RX lines as in gate-basic.yaml)
+bust4:
+  tx_pin: GPIO21
+  rx_pin: GPIO18
+  role: tool
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+
+gate_console:
+  manage_network: false
+  # Raw frames from the bus tab, in service mode (a compile-time warning says so)
+  raw_send: true
+  auth:
+    username: !secret console_username
+    password: !secret console_password
+    type: digest

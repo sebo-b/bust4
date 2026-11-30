@@ -1,0 +1,207 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright The bust4 Authors
+# End-to-end test vehicle: the bust4 component on the ESPHome host platform, the bus being the library simulator
+# (a receiver, and with `-s sim with_control_unit` also a control unit). The ESP plays the control unit for the
+# receiver. A small remote logic stands in for a user's YAML; tests/e2e/oxilr_host_sim.py drives it over the API.
+#   esphome compile examples/oxilr-host-sim.yaml
+substitutions:
+  name: oxilr-host-sim
+  sim: "true"
+  api_port: "6053"
+
+esphome:
+  name: ${name}
+
+host:
+
+logger:
+  level: DEBUG
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+
+api:
+  port: ${api_port}
+  actions:
+    - action: key
+      variables:
+        value: int
+        mode2: bool
+        hold_ms: int
+      then:
+        - bust4.simulate_key:
+            value: !lambda "return value;"
+            mode2: !lambda "return mode2;"
+            hold_ms: !lambda "return hold_ms;"
+    - action: next_remote
+      variables:
+        serial: int
+      then:
+        - bust4.simulate_remote:
+            serial: !lambda "return serial;"
+    - action: learn
+      variables:
+        command: int
+        duration_ms: int
+      then:
+        - bust4.learn:
+            command: !lambda "return command;"
+            duration: !lambda "return duration_ms;"
+    - action: learn_stop
+      then:
+        - bust4.learn_stop:
+    - action: read_remotes
+      then:
+        - bust4.read_remotes:
+    - action: remove
+      then:
+        - bust4.remove_remote:
+            remote: remote_select
+    - action: toggle
+      then:
+        - bust4.set_remote_enabled:  # no enabled: toggles what the receiver holds
+            remote: remote_select
+    - action: control_unit_appears
+      then:
+        - bust4.simulate_control_unit:
+    - action: set_state
+      variables:
+        state: int
+      then:
+        - bust4.set_state:
+            state: !lambda "return state;"
+    - action: receiver_config
+      variables:
+        refuse: bool
+        apply: bool
+        silent_ms: int
+      then:
+        - bust4.simulate_receiver:
+            refuse_config_writes: !lambda "return refuse;"
+            apply_refused: !lambda "return apply;"
+            silent_ms: !lambda "return silent_ms;"
+    - action: receiver_sets
+      variables:
+        budget: int
+      then:
+        - bust4.simulate_receiver:
+            refuse_config_writes: false
+            set_budget: !lambda "return budget;"
+
+bust4:
+  id: t4
+  role: control_unit
+  automation_type: 0x03
+  simulator: ${sim}
+  on_key:
+    - lambda: |-
+        // key 1 (Mode I mask 01, Mode II command 1) and key 3 (mask 04, command 3)
+        const bool k1 = value == 1, k3 = value == (mode2 ? 3 : 4);
+        auto count = [](sensor::Sensor *s) { s->publish_state(std::isnan(s->state) ? 1 : s->state + 1); };
+        if (event == "press" && k1) count(id(key1_presses));
+        if (event == "press" && k3) count(id(key3_presses));
+        if (event == "hold" && k1) count(id(key1_holds));
+        if (event == "release") id(last_release_ms).publish_state(duration_ms);
+  on_message:
+    - text_sensor.template.publish:
+        id: message
+        state: !lambda "return message;"
+  on_remotes:
+    - lambda: |-
+        std::string s;
+        for (const char *o : id(remote_select).traits.get_options()) s += std::string(o) + "|";
+        id(remote_list).publish_state(s);
+  on_learned:
+    - sensor.template.publish:
+        id: learned_slot
+        state: !lambda "return slot;"
+  on_refused:
+    - text_sensor.template.publish:
+        id: refused
+        state: "refused"
+
+select:
+  - platform: bust4
+    id: remote_select
+    name: Remotes
+    type: remotes
+    function_names:
+      1: key 1
+      3: key 3
+    mode1: all keys
+
+event:
+  - platform: bust4
+    name: Remote
+  - platform: bust4
+    name: Remote keys 1 3
+    keys: [1, 3]
+
+switch:
+  - platform: bust4
+    name: Stop on release
+    receiver_config: stop_exactly_on_key_release
+  - platform: bust4
+    name: Repeater
+    receiver_config: 0
+
+sensor:
+  - platform: template
+    id: key1_presses
+    name: Key 1 presses
+  - platform: template
+    id: key3_presses
+    name: Key 3 presses
+  - platform: template
+    id: key1_holds
+    name: Key 1 holds
+  - platform: template
+    id: last_release_ms
+    name: Last release
+  - platform: template
+    id: learned_slot
+    name: Learned slot
+  - platform: template
+    name: Receiver heard state
+    id: heard_state
+    lambda: "return id(t4).simulated_state();"
+    update_interval: 200ms
+  # What the simulated receiver got on the wire (host builds only)
+  - platform: template
+    name: Receiver arms
+    lambda: "return id(t4).simulated_arms();"
+    update_interval: 200ms
+  - platform: template
+    name: Receiver slot writes
+    lambda: "return id(t4).simulated_slot_sets();"
+    update_interval: 200ms
+  - platform: template
+    name: Receiver config reads
+    lambda: "return id(t4).simulated_config_reads();"
+    update_interval: 200ms
+  - platform: template
+    name: Receiver config writes
+    lambda: "return id(t4).simulated_config_writes();"
+    update_interval: 200ms
+  - platform: template
+    name: First control unit frame
+    lambda: "return id(t4).simulated_first_cu_ms();"
+    update_interval: 200ms
+
+binary_sensor:
+  - platform: template
+    name: Learning
+    lambda: "return id(t4).learning();"
+
+text_sensor:
+  - platform: template
+    id: message
+    name: Message
+  - platform: template
+    id: remote_list
+    name: Remote list
+  - platform: template
+    id: refused
+    name: Refused

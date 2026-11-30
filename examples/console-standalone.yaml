@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright The bust4 Authors
+# Gate Console owning the device (manage_network, the default without web_server), as the generic firmware will;
+# needs ESPHome 2026.11 or later. Intended behaviour, UNTESTED on hardware: first boot brings up the access point with
+# the default password gate_admin and no network; a phone or laptop that joins it lands in the console without a
+# login (gate_console loads captive_portal for that). On the home network the console asks for the LAN login, and is
+# not served there at all until one is set. Nothing secret is compiled in.
+esphome:
+  name: gate-console
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+wifi:
+  ap:
+    password: gate_admin
+  # The unit keeps running without a network instead of rebooting every 15 minutes
+  reboot_timeout: 0s
+
+# The bus: role tool, the console's control-unit and receiver pages (TX and RX lines as in gate-basic.yaml)
+bust4:
+  tx_pin: GPIO21
+  rx_pin: GPIO18
+  role: tool
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+
+gate_console:

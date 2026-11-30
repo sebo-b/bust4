@@ -1,0 +1,94 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright The bust4 Authors
+# A control unit's gate as Home Assistant entities: the ESP is a tool on the bus (address 50 90, spec 2.3), finds the
+# control unit (spec 4.5), reads what its entities need (command list, status, positions) at start and after a
+# reconnect, then only listens to its state and movement events (spec 3.4, 3.5). It sends a command only when asked.
+# Wiring: read spec chapter 1 and docs/guides/ first. Separate TX and RX lines as on an interface board with its own
+# line driver (TX GPIO21, RX GPIO18); whether the levels suit your control unit and ESP is your responsibility
+# (spec 1.5). Keep the gate in view when commanding it (spec 9.1).
+# Needs a secrets.yaml next to it with wifi_ssid, wifi_password, api_key (a 32-byte base64 key: anyone who reaches the
+# native API can move the gate, so it is encrypted) and ota_password.
+esphome:
+  name: gate-basic
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+
+bust4:
+  id: t4
+  tx_pin: GPIO21
+  rx_pin: GPIO18
+  role: tool
+  # tx_idle_at_boot: true  # the default with tx_pin + rx_pin: TX high from before setup (spec 1.1)
+  # control_unit: 0x0003  # skips discovery
+  on_message:
+    - text_sensor.template.publish:
+        id: bus_message
+        state: !lambda "return message;"
+
+cover:
+  - platform: bust4
+    name: Gate
+
+sensor:
+  - platform: bust4
+    type: position
+    name: Descriptor position
+
+text_sensor:
+  - platform: bust4
+    type: state
+    name: State
+  - platform: bust4
+    type: last_manoeuvre
+    name: Last manoeuvre
+  - platform: template
+    id: bus_message
+    name: Bus message
+
+binary_sensor:
+  - platform: bust4
+    type: moving
+    name: Moving
+
+# Settings of the control unit (spec 5.2). Range, step and options come from the unit's descriptors (spec 4.5); a
+# register your unit lacks leaves its entity without a value. A write changes how the gate moves: test every change
+# with someone watching the gate. Changes made on the unit itself show after a reconnect or bust4.read_parameters.
+number:
+  - platform: bust4
+    register: 0x81
+    name: Pause time
+
+select:
+  - platform: bust4
+    register: 0x61
+    name: Step-by-step mode
+
+button:
+  - platform: bust4
+    name: Partial open
+    command: partial_open_1
+  - platform: bust4
+    name: Courtesy light
+    command: courtesy_light_toggle

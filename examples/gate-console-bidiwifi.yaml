@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright The bust4 Authors
+# BusT4 Gate Console for the BiDi-WiFi module: the generic build, with nothing about a particular installation compiled
+# in. Flash a release's factory image or build this file with ESPHome 2026.11.0 or later. Intended behaviour,
+# UNTESTED on hardware: first boot brings up the access point gate-console-bidiwifi with the password gate_admin and no
+# network; a phone that joins it lands in the console without a login. The Device tab there sets the network, the LAN
+# login, the access point's password and fallback, and takes firmware uploads; there is no network OTA port. The button
+# opens a temporary access point on a 5 s hold and resets the unit on 10 s; the status LED shows what it is doing.
+esphome:
+  name: gate-console-bidiwifi
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+wifi:
+  ap:
+    password: gate_admin
+  # The first-boot access point is the way in, and the unit must keep running without a network
+  reboot_timeout: 0s
+
+# The bus: role tool, the module's TX and RX lines (spec 1.2; docs/guides/bidi-wifi.md)
+bust4:
+  tx_pin: GPIO21
+  rx_pin: GPIO18
+  role: tool
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+
+gate_console:
+  raw_send: false
+  languages: [en, pl]
+  # SW_RESET: input-only with an external 10 kOhm pull-up on the module, pressed LOW
+  button:
+    number: GPIO34
+    inverted: true
+  # LED1's green half only (the red half may be unpopulated), active LOW
+  status_led:
+    number: GPIO2
+    inverted: true
+    ignore_strapping_warning: true

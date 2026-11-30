@@ -1,0 +1,9 @@
+build/
+tmp/
+.esphome/
+secrets.yaml
+*.bin
+__pycache__/
+.venv/
+examples/.gitignore
+.claude/

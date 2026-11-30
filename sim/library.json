@@ -1,0 +1,13 @@
+{
+  "name": "bust4-sim",
+  "version": "1.0.0",
+  "description": "BusT4 simulator: a simulated control unit and receiver, test support only",
+  "license": "Apache-2.0",
+  "frameworks": "*",
+  "platforms": "*",
+  "build": {
+    "includeDir": ".",
+    "srcDir": ".",
+    "srcFilter": ["+<*.cpp>"]
+  }
+}

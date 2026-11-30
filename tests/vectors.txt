@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright The bust4 Authors
+# Frame vectors: <frame hex> | <expected decode_frame text, or "bad"> | <source>
+# Sources: spec examples; our own captures from a control unit and a receiver.
+# Identifiers (remote serials, rolling counters) are replaced by synthetic values, checksums recomputed: "anonymized".
+# Expected text checked against the spec meaning, not copied blindly from the decoder.
+
+# spec examples
+55 0D FF FF 00 70 08 06 7E 00 04 99 00 00 9D 0D | 0070 > all: read 00/04 Profile (WHO) | spec 2.2
+55 0C 00 03 00 70 01 05 77 01 82 03 64 E4 0C | 0070 > 0003: Tool command: Open | spec 3.1
+55 10 FF 01 00 03 01 09 F5 04 02 02 01 00 00 00 00 05 10 | 0003 > FF01: CU state: Opening, by Radio | spec 3.4
+55 0C 00 FF 00 0A 01 05 F1 0A 81 01 80 0A 0C | 000A > 00FF: Receiver Mode I key ch1 | spec 3.6
+55 0D 00 03 00 70 08 06 7D 00 F0 A9 00 00 59 0D | 0070 > 0003: write 00/F0 Bootloader entry | spec 10.1
+F0 05 FF FF 00 70 02 77 | bad | spec 10.2, bootloader frame
+F0 0A 00 03 00 70 01 00 00 00 01 FF 86 | bad | spec 10.3, bootloader frame
+55 0E 00 70 00 03 08 07 7C 00 04 19 01 00 04 18 0E | 0003 > 0070: WHO: control unit | spec 4.4
+55 0E 00 70 00 0A 08 07 75 00 04 19 01 00 0A 16 0E | 000A > 0070: WHO: radio receiver | spec 4.4
+55 0D 00 03 00 70 08 06 7D 04 01 99 00 00 9C 0D | 0070 > 0003: read 04/01 Automation status | spec 4.4
+55 11 00 70 00 03 08 0A 71 04 01 19 04 00 05 FF 00 00 E2 11 | 0003 > 0070: 04/01 Automation status: Closed, last No fault | spec 4.4
+55 0E 00 03 00 70 08 07 7C 04 80 A9 00 01 01 2D 0E | 0070 > 0003: write 04/80 Automatic close = 01 | spec 4.4
+55 0D 00 70 00 03 08 06 7D 04 80 29 00 00 AD 0D | 0003 > 0070: 04/80 Automatic close: written | spec 4.4
+55 0D 00 70 00 03 08 06 7D 00 00 19 00 FD E4 0D | 0003 > 0070: 00/00: not supported | spec 4.4
+55 0F 00 03 00 70 08 08 73 04 24 A9 00 02 00 14 9F 0F | 0070 > 0003: write 04/24 Deceleration position, opening = 00 14 | spec 4.4, indexed
+55 17 00 0A 00 70 08 10 62 0A 25 A9 00 0A 00 01 56 34 92 00 4B 01 00 00 37 17 | 0070 > 000A: write 0A/25 Remote memory = 00 01 56 34 92 00 4B 01 00 00 | spec 9.5, slot disable
+55 17 00 0A 00 70 08 10 62 0A 25 A9 00 0A FF FF 56 34 12 00 4B 01 00 00 B6 17 | 0070 > 000A: write 0A/25 Remote memory = FF FF 56 34 12 00 4B 01 00 00 | spec 6.3
+55 0D FF FF 00 0A 08 06 04 04 00 99 00 00 9D 0D | 000A > all: read 04/00 Automation type | spec 6.10
+
+# own capture, control unit
+55 0D 00 03 50 90 08 06 CD 04 01 99 00 00 9C 0D | 5090 > 0003: read 04/01 Automation status | own capture, control unit
+55 11 50 90 00 03 08 0A C1 04 01 19 04 00 02 FF 03 00 E6 11 | 0003 > 5090: 04/01 Automation status: Opening, last Obstacle, force limiter | own capture, control unit
+55 11 50 90 00 03 08 0A C1 04 01 19 04 00 03 FF 03 00 E7 11 | 0003 > 5090: 04/01 Automation status: Closing, last Obstacle, force limiter | own capture, control unit
+55 11 50 90 00 03 08 0A C1 04 01 19 04 00 04 FF 00 00 E3 11 | 0003 > 5090: 04/01 Automation status: Open, last No fault | own capture, control unit
+55 11 50 90 00 03 08 0A C1 04 01 19 04 00 05 FF 00 00 E2 11 | 0003 > 5090: 04/01 Automation status: Closed, last No fault | own capture, control unit
+55 11 50 90 00 03 08 0A C1 04 01 19 04 00 01 FF 00 00 E6 11 | 0003 > 5090: 04/01 Automation status: Stopped, last No fault | own capture, control unit
+55 11 50 90 00 03 08 0A C1 04 01 19 04 00 04 FF 03 00 E0 11 | 0003 > 5090: 04/01 Automation status: Open, last Obstacle, force limiter | own capture, control unit
+55 10 00 03 50 90 08 09 C2 04 11 99 00 03 00 00 00 8F 10 | 5090 > 0003: read 04/11 Current position[0] | own capture, control unit
+55 10 00 03 50 90 08 09 C2 04 11 99 00 03 01 00 00 8E 10 | 5090 > 0003: read 04/11 Current position[1] | own capture, control unit
+55 10 50 90 00 03 08 09 C2 04 11 19 03 00 00 00 8D 82 10 | 0003 > 5090: 04/11 Current position: 00 00 8D | own capture, control unit
+55 10 50 90 00 03 08 09 C2 04 11 19 03 00 01 00 AD A3 10 | 0003 > 5090: 04/11 Current position: 01 00 AD | own capture, control unit
+55 0C 00 03 50 90 01 05 C7 01 82 03 64 E4 0C | 5090 > 0003: Tool command: Open | own capture, control unit
+55 0C 00 03 50 90 01 05 C7 01 82 04 64 E3 0C | 5090 > 0003: Tool command: Close | own capture, control unit
+55 0C 00 03 50 90 01 05 C7 01 82 02 64 E5 0C | 5090 > 0003: Tool command: Stop | own capture, control unit
+55 10 FF 01 00 03 01 09 F5 04 02 02 19 00 00 00 00 1D 10 | 0003 > FF01: CU state: Opening, by A bus command | own capture, control unit
+55 10 FF 01 00 03 01 09 F5 04 02 04 19 00 00 00 00 1B 10 | 0003 > FF01: CU state: Open, by A bus command | own capture, control unit
+55 10 FF 01 00 03 01 09 F5 04 02 03 19 00 00 00 00 1C 10 | 0003 > FF01: CU state: Closing, by A bus command | own capture, control unit
+55 10 FF 01 00 03 01 09 F5 04 02 05 19 00 00 00 00 1A 10 | 0003 > FF01: CU state: Closed, by A bus command | own capture, control unit
+55 10 FF 01 00 03 01 09 F5 04 02 01 19 00 00 00 00 1E 10 | 0003 > FF01: CU state: Stopped, by A bus command | own capture, control unit
+55 10 FF 01 00 03 01 09 F5 04 02 03 19 00 00 03 00 1F 10 | 0003 > FF01: CU state: Closing, by A bus command, flash 3 Obstacle, force limiter | own capture, control unit
+55 10 FF 01 00 03 01 09 F5 04 02 91 19 00 00 03 00 8D 10 | 0003 > FF01: CU state: Force limit, by A bus command, flash 3 Obstacle, force limiter | own capture, control unit
+55 10 FF 01 00 03 01 09 F5 04 02 02 00 00 00 03 00 07 10 | 0003 > FF01: CU state: Opening, flash 3 Obstacle, force limiter | own capture, control unit
+55 10 FF 01 00 03 01 09 F5 04 02 04 00 00 00 03 00 01 10 | 0003 > FF01: CU state: Open, flash 3 Obstacle, force limiter | own capture, control unit
+55 C0 | bad | own capture, control unit, junk: bad length
+55 10 FF 01 00 03 01 09 F5 04 02 03 19 00 00 03 00 9F FF | bad | own capture, control unit, junk: truncated event
+10 FF 01 00 03 01 09 F5 04 02 03 19 00 00 03 00 9F FF | bad | own capture, control unit, junk: its tail
+
+# own capture, receiver
+55 0E 00 0A 00 03 08 07 06 04 00 19 01 00 03 1F 0E | 0003 > 000A: 04/00 Automation type: Swing | own capture, receiver
+55 0D FF FF 00 0A 08 06 04 04 00 19 01 01 1D 0D | 000A > all: 04/00 Automation type: status 01 | own capture, receiver
+55 0E FF FF 00 03 01 07 05 04 02 05 00 00 00 03 0E | 0003 > all: CU state: Closed | own capture, receiver
+55 0E FF FF 00 03 01 07 05 04 02 04 00 00 00 02 0E | 0003 > all: CU state: Open | own capture, receiver
+55 0C 00 FF 00 0A 01 05 F1 0A 81 02 80 09 0C | 000A > 00FF: Receiver Mode I key ch2 | own capture, receiver
+55 0C 00 FF 00 0A 01 05 F1 0A 81 04 80 0F 0C | 000A > 00FF: Receiver Mode I key ch3 | own capture, receiver
+55 0C 00 FF 00 0A 01 05 F1 0A 81 00 00 8B 0C | 000A > 00FF: Receiver key released | own capture, receiver
+55 0C 00 FF 00 0A 01 05 F1 0A 82 05 80 0D 0C | 000A > 00FF: Receiver Mode II command 5 | own capture, receiver
+55 0C 00 FF 00 0A 01 05 F1 0A 82 00 00 88 0C | 000A > 00FF: Receiver key released | own capture, receiver
+55 15 00 03 00 0A 08 0E 0F 0A 26 41 08 00 20 12 34 56 00 01 00 00 34 15 | 000A > 0003: Receiver learn report: remote 123456 key 2 counter 1 | own capture, receiver, anonymized
+55 0F 00 0A 00 03 08 08 09 0A 25 99 00 02 00 00 B4 0F | 0003 > 000A: read slot 0 | own capture, receiver
+55 17 00 03 00 0A 08 10 11 0A 25 01 0A 00 00 00 56 34 12 00 01 00 00 00 55 17 | 000A > 0003: slot 0: remote 123456 key 0 counter 1 cmd 0 | own capture, receiver, anonymized
+55 17 00 03 00 0A 08 10 11 0A 25 01 0A 00 00 05 FF FF FF FF FF FF FF FF 21 17 | 000A > 0003: slot 5: empty | own capture, receiver
+55 0E 00 0A 00 03 08 07 06 0A 26 A9 00 01 64 E0 0E | 0003 > 000A: write 0A/26 Learn mode = 64 | own capture, receiver
+55 0D 00 03 00 0A 08 06 07 0A 26 29 00 00 05 0D | 000A > 0003: 0A/26 Learn mode: written | own capture, receiver
+55 17 00 0A 00 03 08 10 11 0A 25 A9 00 0A FF FF 56 34 12 00 01 00 00 00 FD 17 | 0003 > 000A: write 0A/25 Remote memory = FF FF 56 34 12 00 01 00 00 00 | own capture, receiver, anonymized
+55 0D 00 03 00 0A 08 06 07 0A 25 39 00 00 16 0D | 000A > 0003: 0A/25 Remote memory: written | own capture, receiver
+55 0D 00 0A 00 03 08 06 07 00 04 99 00 00 9D 0D | 0003 > 000A: read 00/04 Profile (WHO) | own capture, receiver
+55 0E 00 03 00 0A 08 07 06 00 04 19 01 00 0A 16 0E | 000A > 0003: WHO: radio receiver | own capture, receiver
+55 0D 00 0A 00 03 08 06 07 00 0C 99 00 00 95 0D | 0003 > 000A: read 00/0C Description | own capture, receiver
+55 14 00 03 00 0A 08 0D 0C 00 0C 19 07 00 52 61 64 69 6F 20 30 53 14 | 000A > 0003: 00/0C Description: Radio 0 | own capture, receiver
+55 0D 00 0A 00 03 08 06 07 0A 40 89 00 00 C3 0D | 0003 > 000A: ask info 0A/40 Configuration word | own capture, receiver
+55 0D 00 03 00 0A 08 06 07 0A 40 09 00 F0 B3 0D | 000A > 0003: 0A/40 Configuration word: info not implemented | own capture, receiver
+55 0D 00 0A 00 03 08 06 07 0A 08 89 00 00 8B 0D | 0003 > 000A: ask info 0A/08 | own capture, receiver
+55 0D 00 03 00 0A 08 06 07 0A 08 09 00 FD F6 0D | 000A > 0003: 0A/08: not supported | own capture, receiver
+55 0F 00 03 00 0A 08 08 09 0A 40 19 02 00 FF FF 51 0F | 000A > 0003: 0A/40 Configuration word: FF FF | own capture, receiver
+55 0D 00 03 00 0A 08 06 07 0A 20 19 00 F1 C2 0D | 000A > 0003: 0A/20 Delete memory: refused (status F1) | own capture, receiver
+55 0E 00 0A 00 03 08 07 06 00 10 99 00 01 0A 82 0E | 0003 > 000A: read 00/10 Menu | own capture, receiver
+55 0D 00 03 00 0A 08 06 07 00 10 19 00 FD F4 0D | 000A > 0003: 00/10 Menu: not supported | own capture, receiver
