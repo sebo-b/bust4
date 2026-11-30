@@ -45,7 +45,7 @@ As the spec identifies it ([spec/README.md](spec/README.md#status),
 |---|---|---|
 | The gate in Home Assistant: cover, state, position, buttons, remote keys as events | `bust4` hub, role `tool`, on the control unit's header | [cu-header.md](docs/guides/cu-header.md) or [bidi-wifi.md](docs/guides/bidi-wifi.md) |
 | A radio receiver without a control unit: remotes as events, remote management | `bust4` hub, role `control_unit` | [receiver.md](docs/guides/receiver.md) |
-| A technician's console in a browser, no Home Assistant needed | the generic Gate Console firmware | [bidi-wifi.md](docs/guides/bidi-wifi.md#the-generic-gate-console-firmware), [bench.md](docs/guides/bench.md#the-generic-firmware-on-a-devkit) |
+| A technician's console in a browser, no Home Assistant needed | the generic Gate Console firmware ([download](https://github.com/sebo-b/bust4/releases/latest)) | [bidi-wifi.md](docs/guides/bidi-wifi.md#the-generic-gate-console-firmware), [bench.md](docs/guides/bench.md#the-generic-firmware-on-a-devkit) |
 
 No hardware yet? The [bench guide](docs/guides/bench.md) runs everything against the simulator on the ESPHome host
 platform.
@@ -114,8 +114,7 @@ Untested on hardware: the cover's Stop and position, the sensors, buttons and re
 menu actions (`04/0A`, `0B`, `0C`) from the console; go to position (`04/0F`); hold-to-run; the receiver PIN; the
 console's remotes stored from typed codes, edited, or stored after a listening session; the receiver memory erase
 (`0A/20`), the key and certificate view (`0A/31`-`35`) and the coding type (`0A/41`); the self-test (`04/DE`); the
-power supply pages and the menus of devices other than the control unit; the generic firmware on the BiDi-WiFi
-module. Those have run only in the host tests and against the simulator, which shares the library's reading of the
+power supply pages and the menus of devices other than the control unit. Those have run only in the host tests and against the simulator, which shares the library's reading of the
 spec. The guides list what is untested for each setup.
 
 ## Repository

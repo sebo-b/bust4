@@ -106,8 +106,9 @@ console owns the network (access point, settings, updates). The YAML behind it i
 [gate-console-bidiwifi.yaml](../../examples/gate-console-bidiwifi.yaml); every option is in the
 [reference](../reference/gate_console.md).
 
-**Install.** Take the module off the control unit and connect it over USB. Either write a release's factory image
-from offset 0 with esptool, or build the YAML with ESPHome 2026.11.0 or later and install it over the serial port:
+**Install.** Take the module off the control unit and connect it over USB. Either write the factory image from the
+[latest release](https://github.com/sebo-b/bust4/releases/latest) from offset 0 with esptool, or build the YAML with
+ESPHome 2026.11.0 or later and install it over the serial port:
 
 ```sh
 esptool.py --chip esp32 write_flash 0x0 gate-console-bidiwifi.factory.bin
@@ -164,6 +165,4 @@ can still move the gate: keep the gate in view whenever you send a motion comman
 - The TX line's release through reset, a failed boot and power-off on this module.
 - The hub's Home Assistant entities on this module (the Gate Console's plain build ran on it next to an HO7124: reads,
   open, close, Stop, OTA updates).
-- The generic firmware on this module: first boot, button (GPIO34), LED, updates. It ran on an ESP32 devkit
-  ([bench.md](bench.md#the-generic-firmware-on-a-devkit)).
 - Which phones open the sign-in sheet by themselves, and whether the sheet appears again after the network is set.

@@ -123,10 +123,11 @@ reading side shut before any body byte. The generic firmware opens no network OT
 [gate-console-bidiwifi.yaml](../../examples/gate-console-bidiwifi.yaml) (BiDi-WiFi module) and
 [gate-console-devkit.yaml](../../examples/gate-console-devkit.yaml) (ESP32 devkit) build the console as a prebuilt
 image per board, with nothing about an installation compiled in. First boot brings up its own access point (password
-`gate_admin`), the Device tab sets the rest. CI attaches the images to a `v*` tag's GitHub release and uploads them
+`gate_admin`), the Device tab sets the rest. CI attaches the images to a `v*` tag's GitHub release and package and uploads them
 as workflow artifacts on every push: `*.factory.bin` to write from offset 0 over USB (esptool), `*.ota.bin` for the
-Device tab's update. Walkthrough: [BiDi-WiFi guide](../guides/bidi-wifi.md#the-generic-gate-console-firmware). Tested
-on an ESP32 devkit; untested on the BiDi-WiFi module.
+Device tab's update. Walkthrough: [BiDi-WiFi guide](../guides/bidi-wifi.md#the-generic-gate-console-firmware). Downloads:
+[latest release](https://github.com/sebo-b/bust4/releases/latest), also in the repository's
+[package](https://github.com/sebo-b/bust4/pkgs/container/bust4) (`oras pull ghcr.io/sebo-b/bust4:latest`).
 
 ### Button and status LED
 
