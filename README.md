@@ -69,6 +69,24 @@ cover:
 
 More: [examples/](examples/), and every option in the [reference](docs/reference/bust4.md).
 
+## The Gate Console
+
+The console on a BiDi-WiFi module next to an HO7124 control unit and an OXILR receiver (remote serial numbers and
+counters hidden):
+
+<table>
+<tr>
+<td><a href="docs/images/console-overview.png"><img src="docs/images/console-overview.png" width="260" alt="Overview: state, status and commands"></a><br>Overview: state, status, commands</td>
+<td><a href="docs/images/console-settings.png"><img src="docs/images/console-settings.png" width="260" alt="Settings: the control unit's menu"></a><br>Settings: the unit's menu, checked writes</td>
+<td><a href="docs/images/console-diagnostics.png"><img src="docs/images/console-diagnostics.png" width="260" alt="Diagnostics: the fault log"></a><br>Diagnostics: fault log, BlueBus devices</td>
+</tr>
+<tr>
+<td><a href="docs/images/console-remotes.png"><img src="docs/images/console-remotes.png" width="260" alt="Remotes: the receiver's memory"></a><br>Remotes: list, learn, add, edit</td>
+<td><a href="docs/images/console-bus.png"><img src="docs/images/console-bus.png" width="260" alt="Bus: devices and live frames"></a><br>Bus: devices, live decoded frames</td>
+<td></td>
+</tr>
+</table>
+
 ## Safety
 
 **This software drives gates.** A gate or door can injure or kill. Read spec
