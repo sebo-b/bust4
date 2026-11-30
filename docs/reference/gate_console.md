@@ -4,6 +4,9 @@ A technician's web page and REST API under `/console/` on the [`bust4`](bust4.md
 status, commands, menu and diagnostics, the receiver's remotes and settings, a live bus view and raw frames. The
 API is in [rest-api.md](rest-api.md).
 
+Open it at `http://<device>/console/`. Without `web_server`, `http://<device>/` redirects there; with `web_server`,
+`/` is web_server's own page.
+
 **Tested on hardware:** the plain build on a BiDi-WiFi module next to an HO7124 control unit and an OXILR receiver
 (discovery, identity and status, the menu, diagnostics, the remote list and receiver configuration read, open, close
 and Stop, OTA updates); the plain build next to a receiver alone (remote list, service mode, disable and enable); the

@@ -1036,6 +1036,11 @@ bool GateConsole::canHandle(AsyncWebServerRequest *request) const {
          (url == "/" || !this->host_ok_(request)) && this->arrived_on_ap(request);
 #endif
 #endif
+#if !defined(USE_GATE_CONSOLE_MANAGE_NETWORK) && !defined(USE_WEBSERVER)
+  // Plain build: nothing else serves /, so it opens the console (handleRequest redirects)
+  if (!post && url == "/")
+    return true;
+#endif
   return false;
 }
 
