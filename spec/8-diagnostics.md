@@ -8,7 +8,7 @@ Some diagnostic bytes carry no information on some products. A descriptor byte o
 |---|---|
 | 0 | State, [§7.1](7-enumerations.md#71-automation-state) |
 | 1 | Flags, below |
-| 2 | Last manoeuvre result, [§7.3](7-enumerations.md#73-fault-flash-codes) |
+| 2 | Last manoeuvre result, [§7.3](7-enumerations.md#73-fault-flash-codes): the most recent `04/DA` entry ([§8.2](#82-manoeuvre-log-04da)), not the live fault |
 | 3 | Advanced diagnostic, [§7.4](7-enumerations.md#74-advanced-diagnostic) |
 | 4–6 | Modular units: installed, in-error and in-boot module masks |
 
@@ -35,7 +35,9 @@ Bits 0–4 are `UNKNOWN` on other products.
 
 8 bytes. Byte 0 is the most recent entry, byte 7 the oldest. Each entry is a fault code from [§7.3](7-enumerations.md#73-fault-flash-codes), `0` meaning no fault.
 
-One manoeuvre can produce more than one entry. Status: read `TESTED` on HO7124.
+An entry is written when a fault appears, and when a manoeuvre reaches the end of its travel (normally `0`). A manoeuvre stopped by a fault writes one entry. Each entry holds the fault code active at that moment, so a further fault before the next start writes another entry, which may repeat the earlier code. Entries are therefore events, not manoeuvres.
+
+Status: read `TESTED` on HO7124. When entries are written: HO7124, not `TESTED`.
 
 ## 8.3 BlueBus devices (`04/D0`)
 
