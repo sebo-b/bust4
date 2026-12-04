@@ -35,9 +35,14 @@ Bits 0–4 are `UNKNOWN` on other products.
 
 8 bytes. Byte 0 is the most recent entry, byte 7 the oldest. Each entry is a fault code from [§7.3](7-enumerations.md#73-fault-flash-codes), `0` meaning no fault.
 
-An entry is written when a fault appears, and when a manoeuvre reaches the end of its travel (normally `0`). A manoeuvre stopped by a fault writes one entry. Each entry holds the fault code active at that moment, so a further fault before the next start writes another entry, which may repeat the earlier code. Entries are therefore events, not manoeuvres.
+When entries are written differs per product:
 
-Status: read `TESTED` on HO7124. When entries are written: HO7124, not `TESTED`.
+| Product | Entries |
+|---|---|
+| HO7124 | One when a fault appears, one when a manoeuvre reaches the end of its travel (normally `0`). Each holds the fault code active at that moment, so a further fault before the next start writes another entry, which may repeat the earlier code. Entries are events, not manoeuvres |
+| Firmware `FG01h` | One per manoeuvre, at its end: the fault code that stopped it, or `0`. Codes 2–9 only; a manoeuvre ended by code 1 or 10 logs `0` |
+
+Status: read `TESTED` on HO7124. When entries are written: not `TESTED`.
 
 ## 8.3 BlueBus devices (`04/D0`)
 
