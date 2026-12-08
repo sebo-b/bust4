@@ -123,6 +123,9 @@ counters hidden):
   (plain build): discovery, identity and status, the menu with every register, diagnostics, the remote list and the
   receiver configuration read; open, close and Stop from the console, live state events; OTA updates; the cover's
   open and close from Home Assistant;
+- the same reads through the Gate Console next to an MC800 control unit (firmware `CHA00b`): discovery, identity
+  and status, the menu with every register, diagnostics with the self-test's result, the remote list and the receiver
+  configuration;
 - the Gate Console's plain build next to a receiver (role `control_unit`): remote list, service mode, disable and
   enable;
 - the generic firmware on an ESP32 devkit: first setup from a phone, the login and access point settings, the

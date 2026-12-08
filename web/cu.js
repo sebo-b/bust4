@@ -614,6 +614,8 @@ function viewDiagnostics(root) {
           h('td', {class: ['not_working', 'error'].includes(d.status) ? 'warn' : ''}, d.status === 'state' ? tn(d.state_key, d.state_name) : devStatus[d.status] || d.status || ''),
           h('td', {}, yes(d.installed)), h('td', {class: d.not_working ? 'warn' : ''}, yes(d.not_working)),
           h('td', {}, d.clear !== undefined ? (d.group === 'edge' ? (d.clear ? t('diag.edge.free') : t('diag.edge.active')) : d.clear ? t('diag.clear.beam') : t('diag.interrupted')) + (d.assumed ? ' ' + t('diag.assumed') : '') : d.count !== undefined ? t('diag.count', {v: d.count}) : d.state !== undefined ? tn(d.state_key, d.state_name) : ''))))];
+    else if (p.page === 'selftest' && p.stages)  // spec 5.2: MC800, one byte per stage, not decoded
+      out = h('p', {}, t('selftest.stages', {v: p.stages.join(' · ')}));
     else if (p.page === 'selftest')
       out = h('p', {class: p.result === 3 ? 'warn' : p.result === 2 ? 'good' : ''}, selftest[p.result] || p.name);
     return [out, p.page === 'hw' && p.undecoded && p.undecoded.length ? h('p', {class: 'muted mono'}, t('diag.undecoded'), ' ',

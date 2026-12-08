@@ -196,8 +196,9 @@ std::string decode_diag(uint8_t reg, const Param &p, bool ho7124) {
   std::string out;
   auto add = [&out](const std::string &item) { out += (out.empty() ? "" : ",") + item; };
   auto bit = [&d](size_t b, uint8_t m) { return b < d.size() && (d[b] & m); };
-  if (reg == 0xDE) {  // spec 5.2: 1 byte, the last self-test's state
+  if (reg == 0xDE) {  // spec 5.2: 1 byte, the last self-test's state; 2 on MC800, one per stage, not decoded
     static const char *const T[] = {"Not run", "Measuring", "Passed", "Failed"};
+    if (d.size() == 2) return "\"stages\":[" + J::num(d[0]) + "," + J::num(d[1]) + "]";
     if (d.size() != 1) return "\"short\":true";
     return "\"result\":" + J::num(d[0]) + ",\"name\":" + J::q(d[0] < 4 ? T[d[0]] : "UNKNOWN");
   }

@@ -83,3 +83,9 @@ F0 0A 00 03 00 70 01 00 00 00 01 FF 86 | bad | spec 10.3, bootloader frame
 55 0D 00 03 00 0A 08 06 07 0A 20 19 00 F1 C2 0D | 000A > 0003: 0A/20 Delete memory: refused (status F1) | own capture, receiver
 55 0E 00 0A 00 03 08 07 06 00 10 99 00 01 0A 82 0E | 0003 > 000A: read 00/10 Menu | own capture, receiver
 55 0D 00 03 00 0A 08 06 07 00 10 19 00 FD F4 0D | 000A > 0003: 00/10 Menu: not supported | own capture, receiver
+
+# own capture, MC800 control unit (firmware CHA00b)
+55 0E 50 90 00 03 08 07 CC 04 8D 19 02 00 32 A0 0E | 0003 > 5090: 04/8D Stand-by time: 32 | own capture, MC800, spec 4.2 end one too high
+55 0E 50 90 00 03 08 07 CC 04 2B 19 02 00 00 34 0E | 0003 > 5090: 04/2B Discharge, closing: 00 | own capture, MC800, spec 4.2 end one too high
+55 0D 50 90 00 03 08 06 CD 04 DE 09 00 F2 21 0D | 0003 > 5090: 04/DE Self-test: refused (status F2) | own capture, MC800, spec 4.5
+55 0F 50 90 00 03 08 08 C3 04 DE 19 02 00 00 00 C1 0F | 0003 > 5090: 04/DE Self-test: 00 00 | own capture, MC800, spec 5.2

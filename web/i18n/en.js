@@ -483,6 +483,7 @@ I18N.en = {
   'selftest.1': 'Measuring',
   'selftest.2': 'Passed',
   'selftest.3': 'Failed',
+  'selftest.stages': 'One value per stage: {v}. This unit\'s values are not decoded.',
   'selftest.start': 'Start self-test',
   'selftest.note': 'The power self-test of 04/DE: its last result is read when you ask. Starting it needs service mode; the unit does not start the test while a manoeuvre runs and waits until the automation is stopped. The test itself does not move the gate. Some units only show the result, older HO7124 firmware has neither. On a real installation, start it only with the owner\'s approval. Untested on hardware.',
   'selftest.ask.title': 'Start the self-test?',

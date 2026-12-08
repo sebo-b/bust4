@@ -158,8 +158,9 @@ void Sim::bind_(uint32_t now) {
 // One page of v from the requested offset; past the end, an empty final page.
 void Sim::page_(Addr self, const View &q, const Bytes &v, uint32_t now) {
   const size_t at = std::min<size_t>(proto::off(q), v.size()), c = std::min(PAGE, v.size() - at);
-  reply_(self, q, at + c >= v.size() ? 0x19 : 0x18, uint8_t(proto::off(q) + c), 0, Bytes(v.begin() + at, v.begin() + at + c),
-         now);
+  const bool plus = end_plus_one && dev(q) == 4 && reg(q) == end_plus_one;
+  reply_(self, q, at + c >= v.size() ? 0x19 : 0x18, uint8_t(proto::off(q) + c + plus), 0,
+         Bytes(v.begin() + at, v.begin() + at + c), now);
 }
 
 // GET, SET and INFO on a register of the fixture, with paging, indexes and status codes (spec 4.2-4.4).
@@ -258,6 +259,11 @@ void Sim::cu_dmp_(const View &q, uint32_t now) {
   if (relist && d == 4 && r == 0x61 && o == OP_INFO) {  // command modes by value (spec 4.5), one item fewer
     const Bytes info{0x01, 0x00, 0xF3, 0x61, 0x03, 0x01, 0x02, 0x03};
     reply_(CU, q, 0x09, uint8_t(info.size()), 0, info, now);
+    return;
+  }
+  if (mc800_selftest && d == 4 && r == 0xDE && (o == OP_INFO || o == OP_GET)) {
+    if (o == OP_INFO) reply_(CU, q, 0x09, 0, 0xF2, {}, now);
+    else reply_(CU, q, 0x19, 2, 0, {0, 0}, now);
     return;
   }
   const Reg *e = find(cu_, d, r);

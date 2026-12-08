@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Spec 4.2, 4.5, 5.2: MC800 firmware `CHA00b` answers GET `04/2B` and `04/8D` with `end` one too high, INFO `04/DE`
+  with `F2`, and GET `04/DE` with 2 bytes, one per stage.
+- Library: a single final reply whose data length is the descriptor's size passes despite a wrong `end`, so those two
+  registers read (a menu section or dump stopped at them with `no_reply`); `04/DE` is read after an `F2` INFO.
+- Gate Console: the self-test page shows a 2-byte result per stage, not decoded.
+
 ## 1.0.1 (2026-11-30)
 
 - Gate Console: `/` opens the console in the plain build without `web_server` (it answered 404).

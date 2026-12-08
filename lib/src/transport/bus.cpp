@@ -157,7 +157,9 @@ static bool reply_fits(const Match &m, const View &v) {
   if (m.op == OP_INFO && (run & (F_GET | F_ACK)) != F_ACK) return false;
   if (m.op == OP_GET && !(run & F_GET) && (run & F_ACK)) return false;
   // An error reply has no data to compare. Otherwise a late answer for another slot, index or page must not pass.
-  if (status(v) == 0 && m.off >= 0 && off(v) != uint8_t(m.off + data_len(v))) return false;
+  // Some firmware answers a single value with end one too high (spec 4.2): its descriptor size vouches for it.
+  const bool sized = m.size >= 0 && (run & F_FIN) && data_len(v) == size_t(m.size);
+  if (status(v) == 0 && m.off >= 0 && off(v) != uint8_t(m.off + data_len(v)) && !sized) return false;
   return status(v) != 0 ||
          (data_len(v) >= m.echo.size() && std::equal(m.echo.begin(), m.echo.end(), data(v)));
 }
@@ -228,6 +230,7 @@ void Bus::build_(Req &q) {
     // end counts the echo. Later pages carry no echo, so they must pass the offset check. Check both once a tested
     // reply shows it.
     if (!r.echo || q.off) q.m.off = q.off;
+    if (!q.off && r.size) q.m.size = int(r.echo + r.size);
   }
 }
 

@@ -9,9 +9,10 @@ Open it at `http://<device>/console/`. Without `web_server`, `http://<device>/` 
 
 **Tested on hardware:** the plain build on a BiDi-WiFi module next to an HO7124 control unit and an OXILR receiver
 (discovery, identity and status, the menu, diagnostics, the remote list and receiver configuration read, open, close
-and Stop, OTA updates); the plain build next to a receiver alone (remote list, service mode, disable and enable); the
-generic firmware on an ESP32 devkit (first setup from a phone, the Device tab, button and LED, upload). Everything
-else is untested on hardware; the README's [Status](../../README.md#status) lists it.
+and Stop, OTA updates); the same reads next to an MC800 control unit; the plain build next to a receiver alone (remote
+list, service mode, disable and enable); the generic firmware on an ESP32 devkit (first setup from a phone, the Device
+tab, button and LED, upload). Everything else is untested on hardware; the README's [Status](../../README.md#status)
+lists it.
 
 - [Builds](#builds)
 - [Options](#options)

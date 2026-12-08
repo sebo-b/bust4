@@ -442,6 +442,22 @@ static void reply_matching() {
     g.submit(std::move(r), k);
     CHECK(g.until(k) && k.failed(NO_REPLY));
   }
+  {  // MC800 CHA00b: end one too high on a 1-byte value (spec 4.2): only the descriptor size lets it pass
+    for (size_t size : {size_t(0), size_t(1), size_t(2)}) {
+      Rig g;
+      g.on_tx = [&](const Bytes &) {
+        g.deliver(make_frame(ME, CU, link::DMP, {4, 0x8D, 0x19, 2, 0, 0x32}));
+        return true;
+      };
+      Track k;
+      Request r = Request::read(CU, 4, 0x8D);
+      r.retries = 0;
+      r.size = size;
+      g.submit(std::move(r), k);
+      if (size == 1) CHECK(g.until(k) && k.ev.back() == Result::DONE && k.last.value == Bytes{0x32});
+      else CHECK(g.until(k) && k.failed(NO_REPLY));
+    }
+  }
   {  // a raw request from another source gets its reply, addressed there
     sim::Sim s;
     Rig g;

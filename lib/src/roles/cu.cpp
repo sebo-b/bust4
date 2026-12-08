@@ -215,7 +215,10 @@ OpId CuClient::identity(Addr cu, std::function<void(const Identity &)> done, uin
 namespace {
 // No descriptor read (no answer, absent, malformed): no GET, it could be a trigger or a secret. F0 says the register
 // exists without one: the answer of those the spec gives a format for (spec 4.3, 4.5).
-bool desc_allows_get(const Param &p) { return p.status == 0xF0 || (!p.error && !p.status && p.desc.ok); }
+// MC800 CHA00b answers 04/DE's INFO with F2 and its GET works (spec 4.5).
+bool desc_allows_get(const Param &p) {
+  return p.status == 0xF0 || (!p.error && !p.status && p.desc.ok) || (p.status == 0xF2 && p.dev == 4 && p.reg == 0xDE);
+}
 }  // namespace
 
 // fetch_ratio: a type-25 descriptor takes this node's 04/10, read now if nothing read it yet (spec 4.5); else ratio.
@@ -283,6 +286,7 @@ void CuClient::values_(Addr a, Param *p, int retries, Next then, std::function<b
   if (want && !want(-1)) return then();
   Request r = Request::read(a, p->dev, p->reg);
   r.retries = retries;
+  if (p->desc.ok) r.size = p->desc.size;
   read_(std::move(r), [p, then](const Result &res) {
     if (res.event != Result::DONE) {
       p->status = 0xFF;

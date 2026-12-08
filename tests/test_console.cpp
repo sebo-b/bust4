@@ -1895,6 +1895,21 @@ void psu_selftest() {
   CHECK(!p.check(ok.data(), ok.size()) && p.check(bad.data(), bad.size()));
 }
 
+// MC800 CHA00b (spec 4.2, 4.5, 5.2): a value whose GET answers end one too high still reads by its descriptor size;
+// 04/DE's INFO answers F2, its GET 2 bytes, shown per stage and not decoded
+void mc800_quirks() {
+  Rig g;
+  g.hub.has_cu = true;
+  g.hub.cu = sim::CU;
+  g.s.end_plus_one = 0x80;
+  g.s.mc800_selftest = true;
+  CHECK(code(g.call(true, "cu/menu"), "ok") && code(g.call(true, "cu/section", "n=0"), "started"));
+  CHECK(has(cu_job_end(g), "\"code\":\"complete\""));
+  CHECK(has(g.call(false, "cu/params", "section=0"), "{\"e\":0,\"reg\":\"80\",\"name\":\"Automatic close\",\"flags\":49,\"read\":true,"));
+  Response r = g.call(true, "cu/diag", "page=selftest");
+  CHECK(code(r, "ok") && has(r, "\"stages\":[0,0]") && sent(g, 0x04, 0xDE, proto::OP_GET) == 1);
+}
+
 // spec 8.3's reduction to one status per device, rule by rule; spec 8.5's converter words on HO7124 only (spec 5.1)
 void diag_decoding() {
   sim::Fixture fx = sim::swing_ho7124();
@@ -2364,6 +2379,7 @@ int main() {
   cu_policy();
   cu_odd_pages();
   psu_selftest();
+  mc800_quirks();
   diag_decoding();
   cu_count_moves();
   teardown();

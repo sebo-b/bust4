@@ -67,6 +67,10 @@ class Sim {
   uint32_t erase_ms{3000};  // 0A/20: how long an erase takes, in the background (spec 6.12)
   uint8_t selftest_result{2};  // 04/DE after a self-test (spec 5.2): 2 passed, 3 failed
   int selftest_starts{0};      // SETs of 04/DE the control unit got
+  // MC800 CHA00b (spec 4.2, 4.5, 5.2): this 04 register's GET answers with end one too high (0: none); INFO 04/DE
+  // answers F2 and its GET 2 bytes
+  uint8_t end_plus_one{0};
+  bool mc800_selftest{false};
   uint32_t frames_out{0}, truncated{0};
   // An unstored remote that presses its key while learn mode runs (spec 6.4). 0: nobody presses.
   uint32_t learn_serial{0x0A0B0C};

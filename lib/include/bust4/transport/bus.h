@@ -84,6 +84,7 @@ struct Match {
   uint8_t op{0};    // the request's op: the reply must be of its family (spec 4.2). 0 = any
   Bytes echo;       // data a good reply starts with: the slot or index asked for
   int off{-1};      // page asked for: a good reply ends at off + its data length (spec 4.2). -1 = not checked
+  int size{-1};     // a final reply with exactly this much data passes whatever its end says (spec 4.2). -1 = none
   std::optional<Addr> me;  // the reply's TO; by default the bus's own address
 };
 
@@ -99,6 +100,8 @@ struct Request {
   uint8_t dev{0}, reg{0}, op{proto::OP_GET};
   Bytes data;           // READ: request data, repeated on every page; WRITE: the value
   size_t echo{0};       // READ: how many leading data bytes the reply must repeat (indexed and slot reads)
+  size_t size{0};       // READ: the value's size from its descriptor, 0 unknown: a single final reply of that size
+                        // passes with a wrong end (spec 4.2, MC800 CHA00b)
 
   // Send only: commands, broadcasts, raw frames. A Stop is always send-only, whatever kind it is submitted as.
   static Request send(Bytes frame);

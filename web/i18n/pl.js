@@ -484,6 +484,7 @@ I18N.pl = {
   'selftest.1': 'Trwa pomiar',
   'selftest.2': 'Zaliczony',
   'selftest.3': 'Niezaliczony',
+  'selftest.stages': 'Jedna wartość na etap: {v}. Wartości tej centrali nie są dekodowane.',
   'selftest.start': 'Uruchom autotest',
   'selftest.note': 'Autotest zasilania z 04/DE: jego ostatni wynik jest odczytywany na żądanie. Uruchomienie wymaga trybu serwisowego; centrala nie uruchamia testu podczas manewru i czeka, aż automatyka się zatrzyma. Sam test nie porusza bramy. Niektóre centrale pokazują tylko wynik, starsze oprogramowanie HO7124 nie ma żadnego z nich. W prawdziwej instalacji uruchamiaj go tylko za zgodą właściciela. Nietestowane na sprzęcie.',
   'selftest.ask.title': 'Uruchomić autotest?',
