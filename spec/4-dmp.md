@@ -53,6 +53,8 @@ Response:
 
 `offset` is the start of a paged read. `end` is the offset after this chunk, that is `offset` plus the data length. For a single reply from offset 0 it equals the data length.
 
+MC800 firmware `CHA00b` answers GET `04/2B` and `04/8D` with `end` one higher than its data: `04 8D 19 02 00 32` carries one data byte, `32`, which is the whole value. A client MUST take the data length from the frame, not from `end`. A client that compares `end` with the data length to reject late replies MAY accept a single final reply whose data length is the register's descriptor size. `TESTED` on `CHA00b`.
+
 ## 4.3 Status codes
 
 | Status | Meaning |
@@ -114,7 +116,7 @@ There is no start-up handshake, and devices are peers. A client discovers a cont
 
 Where a register has a descriptor, a client MUST use it for size, range, unit and list values. **Formats differ per product**, see [Appendix A](appendix-a-family-formats.md).
 
-Some registers have no descriptor. These include all of device `00`, `04/00`, `04/01`, `04/DA`, and radio receiver registers. Their format is given in this specification, and they are shown as `no descriptor` in Appendix A. A control unit answers INFO on them with status `F0` and no data.
+Some registers have no descriptor. These include all of device `00`, `04/00`, `04/01`, `04/DA`, and radio receiver registers. Their format is given in this specification, and they are shown as `no descriptor` in Appendix A. A control unit answers INFO on them with status `F0` and no data. MC800 firmware `CHA00b` answers INFO on `04/DE` with `F2` instead, and its GET works. `TESTED` on `CHA00b`.
 
 ### Descriptor format
 

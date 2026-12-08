@@ -237,9 +237,11 @@ A GET returns 1 byte, the state of the last self-test:
 | 2 | Passed |
 | 3 | Failed |
 
+On MC800 the GET returns 2 bytes, one per stage. Firmware `CHA00b` read `00 00`. The meaning of each byte's values on MC800 is `UNKNOWN`.
+
 A SET with no data starts the test, which measures the power supply in two stages. It does not start while a manoeuvre runs: it waits until the automation is stopped. The gate does not move. A GET is safe.
 
-Status: not `TESTED`.
+Status: the MC800 GET `TESTED` on firmware `CHA00b`; the rest not `TESTED`.
 
 ## 5.3 Device 11: power supply
 
